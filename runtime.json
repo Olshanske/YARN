@@ -1,0 +1,11 @@
+{
+  "agent.mjs": "6d6dc9b2b974e21f762e23df0c2c1301a4e7318e4e5715edbccf50ea69c9e8b0",
+  "weaver.mjs": "a87ce15238a086fa46b54ad4eec54b82c567c92933c8e13fd974bf8dcfe01818",
+  "src/engine.mjs": "929b7a342f03fa988b3fb8a7ea2b9020856416da876db782c80b3429d39f679d",
+  "src/render.mjs": "585389a577d3db31578465d94e954feabe0fa24a53b327f3670c51a6035fb326",
+  "src/ui.html": "bc00535178d7b6d45b6580ce9f29e85d2aeb04ca319dc24bc937b4c4c73b2007",
+  "src/controller.js": "a4daf38ecff9959416432e2f507bf8cd10686928662fa32e8c30f3c51d494fad",
+  "examples/first.csv": "ef03e9c6f8c4d02ddbc3cf6d86a7ed1b1a7ff91e0b8a41d59c9a2c306a2ec459",
+  "examples/second.csv": "b2aaa68b1b98f7bc9267a3e934d0f054ce1e454cb8e4e6b258ce0ffc4ff7a945",
+  "Weaver.html": "7be9702cf9ae4ec488d8652da34d71272874625be7614cb9f75a88f23f9dc7be"
+}

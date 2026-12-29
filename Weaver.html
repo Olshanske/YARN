@@ -1,0 +1,335 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Weaver · YARN</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f7f4;color:#172e29;font:15px/1.53 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}header{background:#123a32;color:white}
+main,header>div{max-width:1230px;margin:auto;padding:0 40px}header>div,.row,.spread{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.spread{justify-content:space-between}header>div{padding-block:17px}
+.logo{font-size:23px;font-weight:650;letter-spacing:-.8px}.tag,small,.minor{font-size:13px;color:#51655d}
+header small{color:#c6ddd4;margin-left:auto}.badge{display:inline-block;background:#e4ede7;padding:4px 10px;border-radius:20px;font-size:12px;font-weight:600;letter-spacing:.015em}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(28px,4vw,40px);line-height:1.16;letter-spacing:-.04em;margin:8px 0 10px}h2{font-size:19px;letter-spacing:-.3px}h3{font-size:16px;margin:12px 0 7px;line-height:1.34}p{margin:8px 0;max-width:80ch}
+.k{font-size:11px;text-transform:uppercase;letter-spacing:1.25px;font-weight:700;color:#487568}
+button,input,textarea,select{font:inherit;font-size:14px;color:inherit;padding:9px 13px;border:1px solid #cbd6d0;border-radius:7px;background:white;max-width:100%}button,summary{cursor:pointer}button:hover{background:#eff4ed;border-color:#98ac9f}.primary{background:#165446;color:white;border-color:#165446}.primary:hover{background:#113d33}.row{gap:7px}button:disabled{opacity:.55;cursor:default}
+input[type=text],textarea{width:100%;margin:4px 0 8px}main{padding-top:32px;padding-bottom:50px}
+.lanes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin:16px 0 22px}
+.lane{padding:10px;background:#ecefeb;border-radius:11px;min-height:219px}.lane>b{display:block;font-size:14px;font-weight:600;padding:4px 2px 12px}.lane>b span{float:right;padding:0 7px;background:#fff;border-radius:5px}.lane>b:before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ink);margin-right:7px}
+.card,.box{background:#fff;border:1px solid #dfe6e0;box-shadow:0 2px 3px #122e2610;border-radius:9px;padding:14px;margin-bottom:10px;font-size:14px}.card{overflow-wrap:anywhere}.card:last-child{margin:0}.box{margin:16px 0;padding:17px 19px}.info{color:#335649;background:#e7efe8;padding:12px 16px;border-radius:7px;margin:16px 0 20px;font-size:14px}
+.warn{background:#fff0de;color:#8e421b;border-radius:6px;padding:10px;margin:12px 0}.card details{border-top:1px solid #e4e9e3;margin-top:12px;padding-top:10px}.card p{font-size:13px}.card .q{font-size:14px;font-weight:540;color:var(--ink)}summary{font-weight:550;font-size:14px;color:#275d50}
+.sep{border-top:1px solid #d5ded7;margin-top:22px;padding-top:18px}.formGrid{display:grid;grid-template-columns:1fr 1.5fr;gap:14px;margin:10px 0}code{font:12px ui-monospace,monospace;overflow-wrap:anywhere}
+@media(max-width:980px){.lanes{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){main,header>div{padding-inline:15px}main{padding-top:23px}.lanes,.formGrid{grid-template-columns:1fr}.lane{min-height:80px}header small{margin-left:0}button{font-size:13px}.box{padding:12px}.lane:has(.empty){min-height:0}}
+</style></head>
+<body><header><div><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><g fill="none" stroke="#adf3c6" stroke-width="3.3"><path d="M3 4v11a6 6 0 0 0 12 0V4m0 22v-9a6 6 0 0 1 12 0v9"/><path stroke="white" d="M9 4v8a6 6 0 0 0 12 0V4M9 26v-6"/></g></svg><b class="logo">Weaver</b><span style="color:#bee4d4">/ YARN</span><small>Shadow Mode · 0.1.0</small></div></header>
+<main>
+<div class="k" id="scope">Локальная рабочая среда</div>
+<h1>Проверка передачи задач</h1>
+<p>Какие результаты уже используют, где нужно уточнение и кому принимать решение?</p>
+<div id="error" hidden class="warn" role="alert"></div>
+<div class="info" id="info" role="status">Проверяю контрольный пример…</div>
+<div class="spread">
+ <div class="row"><button id="load" class="primary">Открыть свой снимок</button><button id="next">Показать изменения</button></div>
+ <input id="find" type="search" aria-label="Поиск по доске" placeholder="Поиск по доске">
+</div>
+<section id="custom" class="box" hidden>
+<h2>Снимок проекта</h2>
+<p>Выберите разрешённую обезличенную копию. Достаточно столбцов <code>id, title, status</code>. Для проверки полезны <code>owner, risk, reliance, evidence, validation, next_use, stop_before, version</code>.</p>
+<div class="formGrid"><label>Код проекта, например studio-1<input id="project" type="text" maxlength="48" placeholder="studio-1"></label>
+<label>Файл UTF-8 до 1,5 МБ и 500 строк<br><input type="file" id="source" accept=".csv,.tsv,.json"></label></div>
+<details><summary>Нестандартные столбцы</summary><p>Введите соответствие в JSON. Владелец решения должен быть указан явно. Сопоставление действует для одной загрузки.</p><textarea id="mapping" rows="2" placeholder='{"Номер":"id","Бриф":"title","Этап":"status"}'></textarea></details>
+<p>Для повторного сравнения используйте тот же код и тот же проект. Данные остаются в этой вкладке. Загруженный файл не меняется.</p>
+<button class="primary" id="build">Собрать теневую доску</button>
+</section>
+<div class="lanes" id="lanes"></div>
+<div id="absent"></div>
+<div class="spread sep"><h2>Передать результат</h2><span class="minor">Без записи в исходную систему</span></div>
+<p class="minor">Выгрузки содержат рабочие данные. Сохраняйте их локально. Для переноса в YARN используйте Shadow Lab → Импорт файла. Формат лаборатории включает восемь базовых полей.</p>
+<div class="row"><button id="offline">Сохранить доску HTML</button><button id="lab">Для Shadow Lab</button><button id="report">Отчёт JSON</button><button id="plan">План сверки</button></div>
+<details class="box"><summary>Как интерпретировать результат</summary>
+<p>Weaver проверяет заполнение и согласованность полей. Статус Done, роль исполнителя или ссылка не доказывают, что у кого-то есть право действовать. Ни одна очередь не разрешает публикацию.</p>
+<p>Смена исходных полей оставляет запрос на повторную сверку в текущей истории. Отсутствие ID в новом снимке не означает удаление. Для работы без модели скачайте доску. Чтобы продолжить сравнение, откройте сохранённую копию.</p>
+<p>Риск — R0, R1, R2, R3 или ?. Использование — yes, no или unknown. Проверка — self, domain, independent или unknown. Independent означает независимую проверку и отдельное принятие результата уполномоченным человеком.</p>
+<p id="hash"></p></details>
+</main>
+<script type="application/json" id="seed">{"demo":{"first":"id,title,status,owner,risk,reliance,evidence,validation,next_use,stop_before,version\nM-07,Обещание в рекламе,Done,,R2,yes,,unknown,Проверить цифру внутри команды,Не публиковать без первичного источника,v1\nUX-12,Макет афиши,Review,Куратор,R2,no,Пробный оттиск осмотрен,domain,Показать организаторам,Тираж требует отдельного решения,v1\nOPS-4,Сценарий репетиции,Draft,,R0,no,,unknown,Личное обсуждение,До рассылки,v1\nS-14,Перевод ответа,Review,Редактор,R1,no,,unknown,Подготовить черновик,До отправки клиенту,v1\n","second":"id,title,status,owner,risk,reliance,evidence,validation,next_use,stop_before,version\nM-07,Обещание в рекламе,Done,,R2,yes,,unknown,Проверить цифру внутри команды,Не публиковать без первичного источника,v1\nUX-12,Макет афиши,Review,Куратор,R2,no,Пробный оттиск осмотрен,domain,Отправить макет в печать,Тираж требует отдельного решения,v2\nS-14,Перевод ответа,Review,Редактор,R1,no,,unknown,Подготовить черновик,До отправки клиенту,v1\nDEV-3,Набросок экрана настроек,Draft,,R0,no,,unknown,Проверить идею в локальной копии,До подключения рабочих данных,v1\n","id":"4cfa907abb1f331267c2553e5296d45052966914b7044df99945bd69e42e5c5e"},"now":null,"report":null}
+</script>
+<script>
+(async()=>{
+'use strict';
+// Shared by the terminal and the offline HTML. No file or network capabilities.
+const policy = 'weaver/0.1.0:yarn/0.3';
+const names = ['id','title','status','owner','risk','reliance','evidence','validation','next_use','stop_before','version'];
+const aliases = new Map(Object.entries({
+  'ид':'id','код':'id','key':'id','identifier':'id','issue key':'id','task id':'id',
+  'название':'title','задача':'title','summary':'title','name':'title',
+  'статус':'status','state':'status','риск':'risk','владелец решения':'owner',
+  'decision owner':'owner','использование':'reliance','проверка':'validation',
+  'подтверждение':'evidence','разрешено':'next_use','граница':'stop_before','версия':'version'
+}));
+function expect(ok,code,hint){
+  if (!ok) throw Object.assign(new Error(hint),{code});
+}
+function projectName(s){
+  expect(typeof s==='string' && /^[a-z][a-z0-9-]{0,47}$/.test(s) &&
+    !/^(con|prn|nul|aux|com[0-9]|lpt[0-9])$/.test(s),'E_PROJECT','Use a short lowercase project slug.');
+  return s;
+}
+function unpack(bytes){
+  expect(bytes.byteLength<=1500000,'E_SIZE','Maximum input is 1,500,000 bytes.');
+  try {return new TextDecoder('utf-8',{fatal:true}).decode(bytes);}
+  catch {expect(false,'E_ENCODING','Use a UTF-8 export.');}
+}
+const json = x => JSON.stringify(x)+'\n';
+async function digest(text){
+  expect(globalThis.crypto?.subtle,'E_RUNTIME','Use Node 22 or 24, or a browser with Web Crypto.');
+  const result=await globalThis.crypto.subtle.digest('SHA-256',new TextEncoder().encode(text));
+  return Array.from(new Uint8Array(result),n=>n.toString(16).padStart(2,'0')).join('');
+}
+function strictParse(text){
+  let parsed;
+  try {parsed=JSON.parse(text);}
+  catch {expect(false,'E_JSON','Check the JSON syntax.');}
+  // JSON.parse accepts duplicate keys. Require them to be distinct even after unescaping.
+  const stack=[];
+  for(const token of text.matchAll(/"(?:\\.|[^"\\])*"\s*:?|[{}]/g)){
+    const t=token[0];
+    if(t==='{')stack.push(new Set());
+    else if(t==='}')stack.pop();
+    else if(t.endsWith(':')){
+      const key=JSON.parse(t.slice(0,-1));
+      expect(!stack.at(-1).has(key),'E_COLUMNS','Duplicate JSON key.');
+      stack.at(-1).add(key);
+    }
+  }
+  return parsed;
+}
+function csv(text,sep){
+  const rows=[]; let row=[],cell='',quoted=false,closed=false;
+  for(let i=0;i<=text.length;i++){
+    const c=text[i]??'\n';
+    if(quoted){
+      if(c==='"'&&text[i+1]==='"'){cell+='"';i++;}
+      else if(c==='"'){quoted=false;closed=true;}
+      else cell+=c;
+    }else if(c===sep||c==='\n'||c==='\r'){
+      row.push(cell);cell='';closed=false;
+      expect(row.length<=256,'E_COLUMNS','Limit to 256 columns.');
+      if(c!==sep){
+        if(row.some(x=>x.trim()))rows.push(row);
+        row=[]; if(c==='\r'&&text[i+1]==='\n')i++;
+        expect(rows.length<=501,'E_COUNT','Limit to 500 records.');
+      }
+    }else if(c==='"'&&!cell&&!closed)quoted=true;
+    else {expect(!closed&&c!=='"','E_CSV','Invalid CSV quoting.');cell+=c;}
+  }
+  expect(!quoted && rows.length>=2,'E_CSV','Use a header and at least one complete row.');
+  const headers=rows.shift();
+  expect(headers.every(x=>x.trim())&&new Set(headers).size===headers.length,'E_COLUMNS','Use unique, nonempty headers.');
+  return rows.map((r,i)=>{
+    expect(r.length===headers.length,'E_CSV','Column count mismatch in record '+(i+1));
+    return Object.fromEntries(headers.map((h,j)=>[h,r[j]]));
+  });
+}
+function readRows(text,format,mapping={}){
+  text=text.replace(/^\uFEFF/,'');
+  expect(['json','csv','tsv'].includes(format),'E_FORMAT','Use .csv, .tsv or .json.');
+  const data=format==='json'?strictParse(text):csv(text,format==='tsv'?'\t':',');
+  expect(Array.isArray(data)&&data.length>0&&data.length<=500,'E_COUNT','Expected 1–500 records in an array or spreadsheet.');
+  expect(mapping&&typeof mapping==='object'&&!Array.isArray(mapping)&&Object.entries(mapping).every(([k,v])=>k.trim()&&names.includes(v)),
+    'E_MAP','Map source headers to recognized fields.');
+  const ids=new Set(),mapped=new Set(),used=new Set();
+  const records=data.map((obj,i)=>{
+    const row='Record '+(i+1)+'. ';
+    expect(obj&&typeof obj==='object'&&!Array.isArray(obj),'E_ROW',row+'Expected a record.');
+    const clean=Object.fromEntries(names.map(k=>[k,''])),assigned=new Set();
+    for(const [key,value] of Object.entries(obj)){
+      const label=key.trim().toLowerCase();
+      const k=Object.hasOwn(mapping,key)?mapping[key]:aliases.get(label)??label;
+      if(!names.includes(k))continue;
+      if(Object.hasOwn(mapping,key))mapped.add(key);
+      expect(!assigned.has(k),'E_COLUMNS',row+'Ambiguous '+k+'.');
+      assigned.add(k);used.add(k);
+      const x=value??'';
+      expect(typeof x==='string'||(k==='id'&&Number.isSafeInteger(x)),'E_TYPE',row+'Expected text for '+k+'.');
+      const s=String(x).trim().normalize('NFC');
+      expect(s.length<=500&&!/[\x00-\x08\x0b\x0c\x0e-\x1f\u202a-\u202e\u2066-\u2069]/u.test(s)&&
+        !/[\uD800-\uDFFF]/u.test(s),'E_VALUE',row+'Invalid text or over 500 characters in '+k+'.');
+      clean[k]=s;
+    }
+    for(const k of names.slice(0,3))expect(clean[k],'E_REQUIRED',row+'Missing '+k+'.');
+    expect(!ids.has(clean.id),'E_DUPLICATE',row+'Duplicate ID.');
+    ids.add(clean.id);
+    clean.risk=clean.risk.toUpperCase()||'?';
+    clean.reliance=clean.reliance.toLowerCase()||'unknown';
+    clean.validation=clean.validation.toLowerCase()||'unknown';
+    expect(['?','R0','R1','R2','R3'].includes(clean.risk)&&['yes','no','unknown'].includes(clean.reliance)&&
+      ['unknown','self','domain','independent'].includes(clean.validation),'E_POLICY',row+'Unknown risk, reliance or validation.');
+    return clean;
+  });
+  expect(mapped.size===Object.keys(mapping).length,'E_MAP','A mapped header is absent.');
+  records.sort((a,b)=>a.id<b.id?-1:a.id>b.id?1:0);
+  expect(new TextEncoder().encode(json(records.map(labRow))).length<=1500000,'E_SIZE','Split this export into smaller projects.');
+  return records;
+}
+const labRow = row=>Object.fromEntries(names.slice(0,8).map(k=>[k,row[k]]));
+const questions={
+  reliance:'На результат уже кто-то полагается?',risk:'Каковы последствия ошибки?',
+  scope:'Какое следующее действие разрешено?',owner:'Кто вправе принять решение?',
+  limit:'Где нужно остановиться?',evidence:'Какая проверка зафиксирована?',
+  reclassify:'Черновик уже используют. Как изменился риск?',
+  self:'Кто выполнил самопроверку?',domain:'Кто проверил результат как специалист?',
+  independent:'Кто независимо проверил результат и кто его принял?',
+  revision:'Версия изменилась. Какое подтверждение ещё применимо?'
+};
+function classify(r,hold){
+  const checks=[];
+  if(hold)checks.push('revision');
+  if(r.reliance==='unknown')checks.push('reliance');
+  if(r.risk==='?')checks.push('risk');
+  if(r.risk==='R0'&&r.reliance==='no')return {queue:checks.length?'ask':'draft',checks};
+  if(r.risk==='R0'&&r.reliance==='yes')checks.push('reclassify');
+  if(!r.next_use)checks.push('scope');
+  if(!r.owner)checks.push('owner');
+  if(!r.stop_before)checks.push('limit');
+  if(['R1','R2','R3'].includes(r.risk)){
+    if(!r.evidence)checks.push('evidence');
+    if(r.risk==='R1'&&r.validation==='unknown')checks.push('self');
+    if(r.risk==='R2'&&!['domain','independent'].includes(r.validation))checks.push('domain');
+    if(r.risk==='R3'&&r.validation!=='independent')checks.push('independent');
+  }
+  return {queue:checks.length?(r.reliance==='yes'?'urgent':'ask'):'human',checks};
+}
+async function snapshot(project,rows){
+  const body={policy,project:projectName(project),rows};
+  return {...body,id:await digest(json(body))};
+}
+async function validateSnapshot(x,project){
+  expect(x?.policy===policy&&x.project===project,'E_SCOPE','Wrong project or policy version.');
+  const rebuilt=await snapshot(project,readRows(json(x.rows),'json'));
+  expect(json(rebuilt)===json(x),'E_VERIFY','Snapshot mismatch. Use the original local snapshot.');
+  return rebuilt;
+}
+function analyze(now,previous=null,holds=[]){
+  const needsReview=new Set(holds);
+  expect(!previous||previous.project===now.project&&previous.policy===now.policy,'E_SCOPE','Project mismatch.');
+  const prior=new Map((previous?.rows??[]).map(r=>[r.id,r]));
+  const counts={added:0,changed:0,same:0,absent:0},queues={urgent:0,ask:0,human:0,draft:0};
+  const cards=now.rows.map(row=>{
+    const old=prior.get(row.id);prior.delete(row.id);
+    const fields=old?names.filter(k=>old[k]!==row[k]):[];
+    const delta=old?(fields.length?'changed':'same'):'added';
+    if(delta==='changed')needsReview.add(row.id);
+    const result=classify(row,needsReview.has(row.id));
+    queues[result.queue]++;counts[delta]++;
+    return {id:row.id,delta,fields,...result};
+  });
+  const absent=[...prior.keys()];counts.absent=absent.length;
+  return {policy,project:now.project,id:now.id,base:previous?.id??null,mode:'shadow',liveWrites:false,counts,queues,cards,absent,holds:[...needsReview].sort()};
+}
+function proposal(s,report){
+  return {policy,project:s.project,snapshot:s.id,state:'proposal',activation:'not-supported',
+    missingFromExport:report.absent,actions:[],
+    review:s.rows.map((r,i)=>({id:r.id,sourceStatus:r.status,version:r.version,
+      proposedQueue:report.cards[i].queue,owner:r.owner||null,nextUse:r.next_use||null,
+      stopBefore:r.stop_before||null,unresolved:report.cards[i].checks,approval:null}))};
+}
+async function selfTest(raw){
+  const first=await snapshot('demo',readRows(raw,'csv')),report=analyze(first);
+  expect(first.id==='4cfa907abb1f331267c2553e5296d45052966914b7044df99945bd69e42e5c5e'
+    && report.cards.map(x=>x.queue).join(',')==='urgent,draft,ask,human' && !report.liveWrites,
+    'E_SELFTEST','Reference data or rules differ from the expected build.');
+  return first;
+}
+
+const get=id=>document.getElementById(id);
+const html=text=>String(text).replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]));
+const original='<!doctype html>\n'+document.documentElement.outerHTML;
+const seed=JSON.parse(get('seed').textContent);
+const demoCSV=seed.demo;
+let current,stats,busy=false;
+const lanes={urgent:['Уже используют','#a94322'],ask:['Нужно уточнить','#946315'],human:['Сверить с человеком','#136251'],draft:['Черновик','#52646b']};
+const changes={added:'Новая',changed:'Изменилась',same:'Без изменений'};
+function save(file,content,type='application/json'){
+  const url=URL.createObjectURL(new Blob([content],{type:type+';charset=utf-8'}));
+  const a=document.createElement('a');a.href=url;a.download=file;document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),2000);
+}
+function show(){
+  const q=get('find').value.trim().toLowerCase();
+  const columns=Object.fromEntries(Object.keys(lanes).map(k=>[k,[]]));
+  for(const [i,row] of current.rows.entries()){
+    if(!Object.values(row).some(x=>x.toLowerCase().includes(q)))continue;
+    const c=stats.cards[i],questionsList=c.checks.map(k=>questions[k]);
+    const hint=questionsList.shift()??(c.queue==='human'?'Сверить полномочия и подтверждение.':'Оставить для внутренней пробы.');
+    const data=[['Действие',row.next_use],['Кто решает',row.owner],['Граница',row.stop_before],['Основание',row.evidence],['Версия',row.version],['Проверка',row.validation],['Используют',row.reliance]];
+    columns[c.queue].push('<article class="card"><div class="spread"><code>'+html(row.id)+'</code><span class="badge">'+html(row.risk)+'</span></div><h3>'+html(row.title)+'</h3><div class="minor">'+html(row.status)+' · '+changes[c.delta]+'</div><p class="q">'+html(hint)+'</p>'+
+      (c.fields.length?'<p>Изменено · '+html(c.fields.join(', '))+'</p>':'')+
+      '<details><summary>Проверить передачу</summary>'+data.map(([label,value])=>'<p><b>'+label+'</b><br>'+html(value||'Не указано')+'</p>').join('')+
+      questionsList.map(x=>'<p class="q">'+html(x)+'</p>').join('')+'</details></article>');
+  }
+  get('lanes').innerHTML=Object.entries(lanes).map(([k,[label,ink]])=>'<section class="lane" style="--ink:'+ink+'"><b>'+label+'<span>'+columns[k].length+'</span></b>'+(columns[k].join('')||'<small class="empty">Нет задач</small>')+'</section>').join('');
+  get('absent').textContent=stats.absent.length?'В новом снимке отсутствуют · '+stats.absent.join(', ')+'. Проверьте полноту выгрузки.':'';
+}
+function display(s,r,message=''){
+  current=s;stats=r;get('find').value='';
+  const demo=current.project==='demo',c=stats.counts;
+  get('scope').textContent=(demo?'Учебные данные':'Проект · '+current.project)+'  /  Задач · '+current.rows.length;
+  get('next').textContent=demo&&current.id===demoCSV.id?'Показать изменения':'К исходному примеру';
+  get('info').textContent=message||(stats.base?'Новых '+c.added+' · изменено '+c.changed+' · без изменений '+c.same+' · отсутствует '+c.absent+'. Система-источник не изменена.':demo?'Демо на вымышленных задачах. Откройте карточку или посмотрите, что изменится при обновлении макета.':'Снимок загружен. Согласования остаются за людьми.');
+  get('hash').textContent='Версия правил · '+policy+' · SHA-256 снимка · '+current.id;
+  get('project').value=demo?'':current.project;
+  show();
+}
+function guard(fn){
+  return async()=>{
+    if(busy)return;
+    busy=true;get('error').hidden=true;
+    try{await fn();}catch(e){get('error').hidden=false;get('error').textContent=(e.code||'E_READ')+' · '+e.message;}
+    finally{busy=false;}
+  };
+}
+const btn=(id,fn)=>get(id).onclick=guard(fn);
+await guard(async()=>{
+  const base=await selfTest(demoCSV.first);
+  expect(base.id===demoCSV.id,'E_SELFTEST','Build identity failed.');
+  if(seed.now){
+    await validateSnapshot(seed.now,seed.now.project);
+    expect(seed.report.id===seed.now.id&&seed.report.policy===policy&&seed.report.liveWrites===false,'E_VERIFY','Wrong report.');
+    display(seed.now,seed.report);
+  }else display(base,analyze(base));
+  get('find').oninput=show;
+  btn('load',()=>{get('custom').hidden=!get('custom').hidden;});
+  btn('next',async()=>{
+    if(current.project!=='demo'&&!confirm('Заменить текущую доску учебным примером? Сохраните HTML для продолжения работы.'))return;
+    if(current.id===base.id){
+      const next=await snapshot('demo',readRows(demoCSV.second,'csv'));
+      display(next,analyze(next,base));
+    }else display(base,analyze(base));
+    get('custom').hidden=true;
+  });
+  btn('build',async()=>{
+    const project=projectName(get('project').value.trim());
+    expect(project!=='demo','E_PROJECT','Код demo зарезервирован.');
+    const file=get('source').files[0];
+    expect(file&&file.size<=1500000,'E_SOURCE','Выберите файл до 1,5 МБ.');
+    const map=strictParse(get('mapping').value.trim()||'{}');
+    const next=await snapshot(project,readRows(unpack(await file.arrayBuffer()),file.name.split('.').pop().toLowerCase(),map));
+    const prior=current.project===project?current:null;
+    if(!prior&&current.project!=='demo'&&!confirm('Начать новый проект? Предыдущую доску можно сохранить в HTML.'))return;
+    if(next.id===current.id)display(current,stats,'Тот же снимок. Дубликатов нет.');
+    else display(next,analyze(next,prior,prior?stats.holds:[]));
+    get('source').value='';get('mapping').value='';get('custom').hidden=true;
+  });
+  btn('lab',()=>save('shadow-lab.json',json(current.rows.map(labRow))));
+  btn('report',()=>save('report.json',json(stats)));
+  btn('plan',()=>save('migration-proposal.json',json(proposal(current,stats))));
+  btn('offline',()=>{
+    const safe=json({demo:demoCSV,now:current,report:stats}).replace(/</g,'\\u003c');
+    const updated=original.replace(/(<script type="application\/json" id="seed">)[\s\S]*?(<\/script>)/,(_,a,b)=>a+safe+b);
+    save('Weaver-'+current.project+'.html',updated,'text/html');
+  });
+})();
+
+})()
+</script></body></html>

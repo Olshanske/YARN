@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Weaver · YARN</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f7f4;color:#172e29;font:15px/1.53 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}header{background:#123a32;color:white}
+main,header>div{max-width:1230px;margin:auto;padding:0 40px}header>div,.row,.spread{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.spread{justify-content:space-between}header>div{padding-block:17px}
+.logo{font-size:23px;font-weight:650;letter-spacing:-.8px}.tag,small,.minor{font-size:13px;color:#51655d}
+header small{color:#c6ddd4;margin-left:auto}.badge{display:inline-block;background:#e4ede7;padding:4px 10px;border-radius:20px;font-size:12px;font-weight:600;letter-spacing:.015em}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(28px,4vw,40px);line-height:1.16;letter-spacing:-.04em;margin:8px 0 10px}h2{font-size:19px;letter-spacing:-.3px}h3{font-size:16px;margin:12px 0 7px;line-height:1.34}p{margin:8px 0;max-width:80ch}
+.k{font-size:11px;text-transform:uppercase;letter-spacing:1.25px;font-weight:700;color:#487568}
+button,input,textarea,select{font:inherit;font-size:14px;color:inherit;padding:9px 13px;border:1px solid #cbd6d0;border-radius:7px;background:white;max-width:100%}button,summary{cursor:pointer}button:hover{background:#eff4ed;border-color:#98ac9f}.primary{background:#165446;color:white;border-color:#165446}.primary:hover{background:#113d33}.row{gap:7px}button:disabled{opacity:.55;cursor:default}
+input[type=text],textarea{width:100%;margin:4px 0 8px}main{padding-top:32px;padding-bottom:50px}
+.lanes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin:16px 0 22px}
+.lane{padding:10px;background:#ecefeb;border-radius:11px;min-height:219px}.lane>b{display:block;font-size:14px;font-weight:600;padding:4px 2px 12px}.lane>b span{float:right;padding:0 7px;background:#fff;border-radius:5px}.lane>b:before{content:'';display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ink);margin-right:7px}
+.card,.box{background:#fff;border:1px solid #dfe6e0;box-shadow:0 2px 3px #122e2610;border-radius:9px;padding:14px;margin-bottom:10px;font-size:14px}.card{overflow-wrap:anywhere}.card:last-child{margin:0}.box{margin:16px 0;padding:17px 19px}.info{color:#335649;background:#e7efe8;padding:12px 16px;border-radius:7px;margin:16px 0 20px;font-size:14px}
+.warn{background:#fff0de;color:#8e421b;border-radius:6px;padding:10px;margin:12px 0}.card details{border-top:1px solid #e4e9e3;margin-top:12px;padding-top:10px}.card p{font-size:13px}.card .q{font-size:14px;font-weight:540;color:var(--ink)}summary{font-weight:550;font-size:14px;color:#275d50}
+.sep{border-top:1px solid #d5ded7;margin-top:22px;padding-top:18px}.formGrid{display:grid;grid-template-columns:1fr 1.5fr;gap:14px;margin:10px 0}code{font:12px ui-monospace,monospace;overflow-wrap:anywhere}
+@media(max-width:980px){.lanes{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){main,header>div{padding-inline:15px}main{padding-top:23px}.lanes,.formGrid{grid-template-columns:1fr}.lane{min-height:80px}header small{margin-left:0}button{font-size:13px}.box{padding:12px}.lane:has(.empty){min-height:0}}
+</style></head>
+<body><header><div><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><g fill="none" stroke="#adf3c6" stroke-width="3.3"><path d="M3 4v11a6 6 0 0 0 12 0V4m0 22v-9a6 6 0 0 1 12 0v9"/><path stroke="white" d="M9 4v8a6 6 0 0 0 12 0V4M9 26v-6"/></g></svg><b class="logo">Weaver</b><span style="color:#bee4d4">/ YARN</span><small>Shadow Mode · 0.1.0</small></div></header>
+<main>
+<div class="k" id="scope">Локальная рабочая среда</div>
+<h1>Проверка передачи задач</h1>
+<p>Какие результаты уже используют, где нужно уточнение и кому принимать решение?</p>
+<div id="error" hidden class="warn" role="alert"></div>
+<div class="info" id="info" role="status">Проверяю контрольный пример…</div>
+<div class="spread">
+ <div class="row"><button id="load" class="primary">Открыть свой снимок</button><button id="next">Показать изменения</button></div>
+ <input id="find" type="search" aria-label="Поиск по доске" placeholder="Поиск по доске">
+</div>
+<section id="custom" class="box" hidden>
+<h2>Снимок проекта</h2>
+<p>Выберите разрешённую обезличенную копию. Достаточно столбцов <code>id, title, status</code>. Для проверки полезны <code>owner, risk, reliance, evidence, validation, next_use, stop_before, version</code>.</p>
+<div class="formGrid"><label>Код проекта, например studio-1<input id="project" type="text" maxlength="48" placeholder="studio-1"></label>
+<label>Файл UTF-8 до 1,5 МБ и 500 строк<br><input type="file" id="source" accept=".csv,.tsv,.json"></label></div>
+<details><summary>Нестандартные столбцы</summary><p>Введите соответствие в JSON. Владелец решения должен быть указан явно. Сопоставление действует для одной загрузки.</p><textarea id="mapping" rows="2" placeholder='{"Номер":"id","Бриф":"title","Этап":"status"}'></textarea></details>
+<p>Для повторного сравнения используйте тот же код и тот же проект. Данные остаются в этой вкладке. Загруженный файл не меняется.</p>
+<button class="primary" id="build">Собрать теневую доску</button>
+</section>
+<div class="lanes" id="lanes"></div>
+<div id="absent"></div>
+<div class="spread sep"><h2>Передать результат</h2><span class="minor">Без записи в исходную систему</span></div>
+<p class="minor">Выгрузки содержат рабочие данные. Сохраняйте их локально. Для переноса в YARN используйте Shadow Lab → Импорт файла. Формат лаборатории включает восемь базовых полей.</p>
+<div class="row"><button id="offline">Сохранить доску HTML</button><button id="lab">Для Shadow Lab</button><button id="report">Отчёт JSON</button><button id="plan">План сверки</button></div>
+<details class="box"><summary>Как интерпретировать результат</summary>
+<p>Weaver проверяет заполнение и согласованность полей. Статус Done, роль исполнителя или ссылка не доказывают, что у кого-то есть право действовать. Ни одна очередь не разрешает публикацию.</p>
+<p>Смена исходных полей оставляет запрос на повторную сверку в текущей истории. Отсутствие ID в новом снимке не означает удаление. Для работы без модели скачайте доску. Чтобы продолжить сравнение, откройте сохранённую копию.</p>
+<p>Риск — R0, R1, R2, R3 или ?. Использование — yes, no или unknown. Проверка — self, domain, independent или unknown. Independent означает независимую проверку и отдельное принятие результата уполномоченным человеком.</p>
+<p id="hash"></p></details>
+</main>
+<script type="application/json" id="seed">__SEED__</script>
+<script>
+(async()=>{
+'use strict';
+__ENGINE__
+__CONTROLLER__
+})()
+</script></body></html>

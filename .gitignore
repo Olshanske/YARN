@@ -1,0 +1,11 @@
+weaver-*/
+*.local
+.env*
+.DS_Store
+node_modules/
+*.zip
+snapshot.json
+shadow-lab.json
+migration-proposal.json
+report.json
+board.html
