@@ -1,4 +1,5 @@
 import test from 'node:test';
+import {createHash} from 'node:crypto';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {spawnSync} from 'node:child_process';
@@ -124,8 +125,24 @@ test('watch polls the same source twice without another revision',t=>{
   const r=cli(dir,['watch','--source',first,'--project','demo-copy','--seconds','1','--cycles','2'],false,true);
   assert.equal(r.state,'unchanged');assert.equal(r.revision,'v000001');
 });
-test('prevent link writes', {skip:process.platform==='win32'},t=>{
-  const dir=sandbox(t);fs.symlinkSync(dir,path.join(dir,'other'));
+test('prevent output writes through directory links or Windows junctions',t=>{
+  const dir=sandbox(t);fs.symlinkSync(dir,path.join(dir,'other'),process.platform==='win32'?'junction':'dir');
   assert.equal(cli(dir,['--out','other'],true).code,'E_PATH');
   assert.deepEqual(fs.readdirSync(dir),['other']);
+});
+
+test('all five demo files match the pinned release bytes on this platform',t=>{
+  const dir=sandbox(t),run=cli(dir),folder=path.dirname(run.board);
+  const expected={
+    "board.html": "5dcdd950bc31ce12bd09e84041238e3d503c35a64176387ba6b4d1292a251664",
+    "migration-proposal.json": "888f51037ff67dfcf38bfefb4ae29fc95d54f2e4f0ea50c8f97e65421dfc02bb",
+    "report.json": "be29b02fac9a0eb7f902fe114d4aa273d6273dc28745ef0b409ed85b67b5fafd",
+    "shadow-lab.json": "9c91adfe6e801cadc4c79151bfd0dfe83ec271308e39bc32438b8c940fb1e1ed",
+    "snapshot.json": "009b1c21d619791eec59fc5b15dc71ddd9208d0e1ee1b1a3b3419d5bccc7985e"
+  };
+  assert.deepEqual(fs.readdirSync(folder).sort(),Object.keys(expected));
+  for (const [name,hash] of Object.entries(expected)){
+    const bytes=fs.readFileSync(path.join(folder,name));
+    assert.equal(createHash('sha256').update(bytes).digest('hex'),hash,name);
+  }
 });

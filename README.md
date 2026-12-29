@@ -4,6 +4,8 @@
 
 A campaign headline is marked Done. May your team publish it? Weaver keeps the original status and asks for a decision owner and evidence. A private sketch can stay a sketch. Run both cases locally before touching any team project.
 
+[Download ZIP](https://github.com/Olshanske/yarn-weaver/archive/refs/heads/main.zip) · [Test results](https://github.com/Olshanske/yarn-weaver/actions/workflows/check.yml) · [Reproducibility](TESTED.md)
+
 ## Give it to your assistant
 
 Download and extract the whole project. Open the folder in an assistant with a local terminal and file access. Say:
