@@ -1,23 +1,51 @@
-# Release verification · 2026-12-29
+# Verification of preview 0.1.1
 
-The automated suite has 18 checks. On Linux x86-64 all 18 passed under each of Node.js 20.20.2, 22.24.0 and 24.24.0. These are three runs of the same suite. The checks cover input validation, multilingual column mapping, safety rules, deterministic sample output, plan drift, an unchanged replay, history and package corruption, two watch cycles and refusal of linked paths. Windows uses a directory junction for the link test. Each platform also checks the SHA-256 digest of every generated demo file, including the browser board.
+## Automated checks
 
-The browser copy was exercised separately in headless Chromium on Linux. It produced the expected four queues, showed the second snapshot, rejected a duplicate ID, escaped embedded markup, re-opened a downloaded board, exported a lab snapshot and a proposal, and fit a 390 px viewport. No HTTP requests were observed in that test.
+From the repository root run the following commands in order.
 
-Expected initial demo ID
-```
-4cfa907abb1f331267c2553e5296d45052966914b7044df99945bd69e42e5c5e
-```
-
-Expected report SHA-256
-```
-be29b02fac9a0eb7f902fe114d4aa273d6273dc28745ef0b409ed85b67b5fafd
+```sh
+node tools/build.mjs --check
+node tools/manifest.mjs --check
+node --test tests/agent.test.mjs
+node tests/formats.mjs
 ```
 
-The pinned report covers the reference input. The output path, project name, row contents, baseline and active review holds may vary across projects. The digest is independent of the output path.
+On 29 December 2026 all 26 tests passed locally on Linux x86-64 on each of Node.js 22.24.0, 24.24.0 and 26.12.0. These are repeated runs of the same suite. It covers mapping, unknowns, review holds, drift, byte comparisons, broken packages, modified histories, oversized inputs, linked files, incomplete writes and the offline content policy.
+
+The format check generates 100 synthetic datasets with Unicode text and up to 500 records. It compares all five output files for CSV, TSV and JSON against each reference. All three Node versions completed 300 comparisons each. The cumulative report digest is
+
+```text
+1eb22e9e3f0fc0fab6c6c38cc0a35f7089bb8d7da53338664479c5cea3ae39e4
+```
+
+## Demo receipt
+
+The initial demo has four tasks with one in each queue. The expected snapshot ID is
+
+```text
+a3a77e4bcb2f415887cfb090656dee7fb30b8ec0009d65468b587ef63da2ff13
+```
+
+The expected report SHA-256 is
+
+```text
+f3dcd3de077771ee0af2b04a8b05352e47ba02013c1c5d9c068d90ebab315c5d
+```
+
+The reference only applies to the clean demo. Project names, records, baseline history and review holds affect the digests. The output path does not.
+
+## Browser and upgrade checks
+
+These separate local checks passed on the reviewed build.
+
+- Open YARN.html in Chromium and confirm four cards. Replay the second example. Expect one added, one changed, two unchanged and one absent.
+- Import a local CSV. Confirm markup remains text, a duplicate ID leaves the previous board intact, and a changed snapshot requests a review.
+- Save and reopen the HTML. Export the report, Shadow Lab data and migration proposal. Check for empty actions, no horizontal overflow at 390 px and no observed HTTP requests.
+- Verify a copy of a two-revision 0.1.0 workspace. Reuse its project and path, run twice with the last input, and compare the old files byte for byte. Expect one appended format revision and an unchanged replay.
 
 ## GitHub verification
 
-[Open the test runs](https://github.com/Olshanske/yarn-weaver/actions/workflows/check.yml) and select the commit you downloaded. The matrix covers GitHub-hosted Ubuntu, Windows and macOS with Node.js 20, 22 and 24. A completed green job means the automated suite, a first deployment, a repeated deployment and a read-back verification passed on that runner. Check every job before relying on a given combination.
+[Check the run for your commit](https://github.com/Olshanske/YARN/actions/workflows/check.yml). Each OS job tests Node.js 22, 24 and 26 in sequence and reopens the same demo. Check the actual results for Ubuntu, Windows and macOS. A configured job alone is not a pass.
 
-The browser test was local and separate. Third-party model sessions, user-specific permissions, real team exports and production migrations remain unverified. The tests measure software behavior. They do not measure whether YARN improves team outcomes.
+Model integrations, individual devices, live trackers and production migrations are outside this test suite. These checks do not measure the effect of YARN on team performance.

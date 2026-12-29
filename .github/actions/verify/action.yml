@@ -1,4 +1,4 @@
-name: Verify Weaver
+name: Verify YARN
 description: Verify the release on one Node version and reuse a demo workspace across upgrades.
 inputs:
   node:
@@ -7,7 +7,7 @@ inputs:
 runs:
   using: composite
   steps:
-    - uses: actions/setup-node@v7
+    - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
       with:
         node-version: ${{ inputs.node }}
         package-manager-cache: false
@@ -19,11 +19,12 @@ runs:
         node tools/build.mjs --check
         node tools/manifest.mjs --check
         node --test tests/agent.test.mjs
+        node tests/formats.mjs
     - name: Check fresh and repeated deployment
       shell: bash
       run: |
         set -eu
         node agent.mjs
         node agent.mjs
-        node weaver.mjs verify
-        node -e "const a = require('node:assert/strict'); a.deepEqual(require('node:fs').readdirSync('weaver-demo'), ['v000001']);"
+        node yarn.mjs verify
+        node -e "const a = require('node:assert/strict'); a.deepEqual(require('node:fs').readdirSync('yarn-demo'), ['v000001']);"

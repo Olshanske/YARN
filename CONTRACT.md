@@ -1,4 +1,4 @@
-# Execution contract · Weaver 0.1.0
+# Execution contract · YARN 0.1.1
 
 ## Inputs
 
@@ -20,7 +20,7 @@ Whitespace at field edges is trimmed. Text is normalized to Unicode NFC. Rows ar
 ## State machine
 
 - The assistant invokes the checked agent entry point. The package check covers runtime sources, reference files and browser bundle. It detects accidental changes. A local checksum is not a signature or proof of origin.
-- Doctor runs the four-record control. Plan has no output writes. Start requires the planned digest. A changed input or baseline aborts before publishing a different plan.
+- Doctor runs the four-record control. Plan has no output writes. The agent supplies the planned digest to start. A direct worker invocation only checks it when `--expect` is present. A changed input or baseline aborts before publishing a different plan.
 - A fresh project uses a new private directory. New outputs are first generated in .pending, checked and moved into a numbered directory. A revision contains snapshot.json, report.json, shadow-lab.json, migration-proposal.json, board.html. Source files are only read. Existing revisions are never edited.
 - Verify replays each saved snapshot and compares every output byte. The wrapper checks the post-run receipt against its plan. A fault after publication can leave a new revision. Stop, preserve it and verify before using it. Never assume a process crash is a rollback.
 - Identical consecutive normalized snapshots reuse the last report. Its changes field describes that revision relative to its predecessor. Operation unchanged means this invocation added zero records. Returning to an older version after an intervening change is a new revision.
@@ -33,7 +33,7 @@ Private R0 with no reliance stays draft unless revised. Reliance with missing fa
 
 ## Operations
 
-`node weaver.mjs doctor` runs the example. `plan` previews changes. `verify --project SLUG` checks saved files. Use the same --out path everywhere if you override it. The optional watch command polls a single file at intervals and stops on validation errors. It writes one JSON receipt per observation. Publish complete exports by atomic replacement. There is no guarantee of observing intermediate versions between polls. Full replay costs increase with the number of revisions. Use short pilot windows.
+`node yarn.mjs doctor` runs the example. `plan` previews changes. `verify --project SLUG` checks saved files. Use the same --out path everywhere if you override it. The optional watch command polls a single file at intervals and stops on validation errors. It writes one JSON receipt per observation. Publish complete exports by atomic replacement. There is no guarantee of observing intermediate versions between polls. Full replay costs increase with the number of revisions. Use short pilot windows.
 
 | Failure | Next step |
 |---|---|
@@ -46,3 +46,13 @@ Private R0 with no reliance stays draft unless revised. Reliance with missing fa
 | E_IO, E_WORKER, E_EMPTY, E_USAGE | Check arguments, local permissions, space and the presence of a valid release. |
 
 A regular local filesystem with a single trusted writer is required. Avoid shared, linked, untrusted or automatically synced folders. There is no OS sandbox, hostile-writer protection, live cutover, user authentication or cross-machine replication. Disable the watcher by stopping it. For rollback, open the last verified board. To retire a pilot, follow the team's retention agreement for the dedicated output folder and any exports, including separately saved HTML files.
+
+## Monitoring an approved export
+
+Only when explicitly requested, poll one complete local file. The first observation runs immediately. The following example stops after ten observations or on an error. Ctrl+C stops the process. Omitting `--cycles` keeps polling until stopped.
+
+```sh
+node yarn.mjs watch --project studio --source ../export.csv --out ../studio-shadow --seconds 30 --cycles 10
+```
+
+The export process belongs to the team. No source connection is created. If a run leaves a `.pending` directory, preserve it and the existing versions for diagnosis. A second deployment will stop. Recover in a new private directory using a verified export. Never treat a partial run as approval.
