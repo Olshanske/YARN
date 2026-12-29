@@ -5,23 +5,24 @@ permissions:
 jobs:
   verify:
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 10
+    timeout-minutes: 12
     strategy:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest, macos-latest]
-        node: [20, 22, 24]
     steps:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v7
+      - name: Node 20 · clean start
+        uses: ./.github/actions/verify
         with:
-          node-version: ${{ matrix.node }}
-          package-manager-cache: false
-      - run: node tools/build.mjs --check
-      - run: node tools/manifest.mjs --check
-      - run: node --test tests/agent.test.mjs
-      - run: node agent.mjs
-      - run: node agent.mjs
-      - run: node weaver.mjs verify
+          node: '20'
+      - name: Node 22 · reopen the same workspace
+        uses: ./.github/actions/verify
+        with:
+          node: '22'
+      - name: Node 24 · reopen the same workspace
+        uses: ./.github/actions/verify
+        with:
+          node: '24'

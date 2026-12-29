@@ -1,0 +1,29 @@
+name: Verify Weaver
+description: Verify the release on one Node version and reuse a demo workspace across upgrades.
+inputs:
+  node:
+    description: Node.js major version
+    required: true
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v7
+      with:
+        node-version: ${{ inputs.node }}
+        package-manager-cache: false
+    - name: Check packaged files and test the agent
+      shell: bash
+      run: |
+        set -eu
+        node --version
+        node tools/build.mjs --check
+        node tools/manifest.mjs --check
+        node --test tests/agent.test.mjs
+    - name: Check fresh and repeated deployment
+      shell: bash
+      run: |
+        set -eu
+        node agent.mjs
+        node agent.mjs
+        node weaver.mjs verify
+        node -e "const a = require('node:assert/strict'); a.deepEqual(require('node:fs').readdirSync('weaver-demo'), ['v000001']);"
