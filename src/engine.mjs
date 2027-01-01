@@ -90,7 +90,7 @@ export function strictParse(text) {
   }
   return parsed;
 }
-function csv(text, sep) {
+export function csv(text, sep) {
   const rows = [];
   let row = [],
     cell = '',

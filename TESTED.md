@@ -49,3 +49,7 @@ These separate local checks passed on the reviewed build.
 [Check the run for your commit](https://github.com/Olshanske/YARN/actions/workflows/check.yml). Each OS job tests Node.js 22, 24 and 26 in sequence and reopens the same demo. Check the actual results for Ubuntu, Windows and macOS. A configured job alone is not a pass.
 
 Model integrations, individual devices, live trackers and production migrations are outside this test suite. These checks do not measure the effect of YARN on team performance.
+
+## 0.2 pilot branch · 2027-01-01
+
+Run `node --test tests/agent.test.mjs tests/pilot.test.mjs` after both build checks. The combined suite passed 37/37 locally on Linux with Node 22.24.0, 24.24.0 and 26.12.0. The eleven pilot tests include 30 synthetic scenario states. A separate local Chromium check exercised all ten team selections, manual edits, stage changes, import, JSON download, reload and a changed description. No HTTP requests were observed in that check. This does not establish a successful live ClickUp run, a cross-model deployment or a measurable improvement for real teams.

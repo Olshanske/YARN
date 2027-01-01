@@ -12,7 +12,11 @@ function ensure(condition, code, hint) {
   if (!condition) throw Object.assign(new Error(hint), { code, hint });
 }
 function call(command, args = []) {
-  const child = spawnSync(process.execPath, [file('yarn.mjs'), command, ...args], {
+  const argv =
+    command === 'pilot'
+      ? [file('pilot/deploy.mjs'), ...args]
+      : [file('yarn.mjs'), command, ...args];
+  const child = spawnSync(process.execPath, argv, {
     shell: false,
     encoding: 'utf8',
     timeout: 120000,
@@ -45,6 +49,13 @@ function boot(input) {
     'agent.mjs',
     'yarn.mjs',
     'src/engine.mjs',
+    'src/local.mjs',
+    'pilot/core.mjs',
+    'pilot/scenarios.mjs',
+    'pilot/deploy.mjs',
+    'pilot/render.mjs',
+    'pilot/view.js',
+    'pilot/template.html',
     'src/render.mjs',
     'src/ui.html',
     'src/controller.js',
@@ -62,7 +73,13 @@ function boot(input) {
     );
   }
   log.push('package');
-  const help = 'node agent.mjs [--source FILE --project SLUG] [--out DIR] [--map FILE.json]';
+  if (input[0] === '--pilot') {
+    call('doctor');
+    const receipt = call('pilot', input.slice(1));
+    return { ...receipt, steps: log };
+  }
+  const help =
+    'node agent.mjs [--source FILE --project SLUG] [--out DIR] [--map FILE.json] | --pilot [--demo studio --stage 0|1|2 | --source FILE --project SLUG --answers FILE.json] [--out DIR]';
   if (input.length === 1 && input[0] === '--help') return { ok: true, help };
   const common = [];
   for (let i = 0; i < input.length; i += 2) {

@@ -9,7 +9,7 @@ From the repository root, use a supported Node version. There is no installation
 ```sh
 node tools/build.mjs --check
 node tools/manifest.mjs --check
-node --test tests/agent.test.mjs
+node --test tests/agent.test.mjs tests/pilot.test.mjs
 node tests/formats.mjs
 ```
 

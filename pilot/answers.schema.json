@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "YARN 0.4 pilot · human answers",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["project", "budget", "records"],
+  "properties": {
+    "project": { "type": "string", "pattern": "^[a-z][a-z0-9-]{0,47}$" },
+    "budget": { "type": ["integer", "null"], "minimum": 0, "maximum": 10080 },
+    "records": {
+      "type": "array",
+      "maxItems": 500,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "ref",
+          "owner",
+          "risk",
+          "reliance",
+          "next_use",
+          "stop_before",
+          "evidence",
+          "validation",
+          "reviewer",
+          "minutes"
+        ],
+        "properties": {
+          "id": { "type": "string", "minLength": 1, "maxLength": 500 },
+          "ref": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+          "owner": { "$ref": "#/$defs/text" },
+          "risk": { "enum": ["?", "R0", "R1", "R2", "R3"] },
+          "reliance": { "enum": ["unknown", "yes", "no"] },
+          "next_use": { "$ref": "#/$defs/text" },
+          "stop_before": { "$ref": "#/$defs/text" },
+          "evidence": { "$ref": "#/$defs/text" },
+          "validation": { "enum": ["unknown", "self", "domain", "independent"] },
+          "reviewer": { "$ref": "#/$defs/text" },
+          "minutes": { "type": ["integer", "null"], "minimum": 1, "maximum": 1440 }
+        }
+      }
+    }
+  },
+  "$defs": { "text": { "type": "string", "maxLength": 500 } }
+}

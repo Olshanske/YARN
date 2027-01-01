@@ -27,3 +27,7 @@ weaver-*/
 Thumbs.db
 node_modules/
 coverage/
+!pilot/template.html
+!pilot/answers.schema.json
+!examples/ClickUp-YARN.csv
+!examples/studio-export.csv

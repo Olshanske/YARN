@@ -18,7 +18,7 @@ runs:
         node --version
         node tools/build.mjs --check
         node tools/manifest.mjs --check
-        node --test tests/agent.test.mjs
+        node --test tests/agent.test.mjs tests/pilot.test.mjs
         node tests/formats.mjs
     - name: Check fresh and repeated deployment
       shell: bash

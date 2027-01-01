@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-__SCRIPT__'; style-src 'sha256-__STYLE__'; base-uri 'none'; object-src 'none'; form-action 'none'; connect-src 'none'">
+<title>YARN · Пилот</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#242b28;background:#f8f9f6;font:15px/1.45 system-ui,-apple-system,sans-serif}
+header{background:#123a32;color:#fff}header>div,main{max-width:1220px;margin:auto;padding:17px 30px}
+main{padding-top:30px;padding-bottom:60px}h1,h2,h3,p{margin:0}h1{font-size:clamp(25px,3vw,34px);letter-spacing:-.04em}h2{font-size:20px;letter-spacing:-.02em}h3{font-size:16px}
+.logo{font-size:21px;letter-spacing:.055em}.row,.between{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.between{justify-content:space-between}
+.small,small,label{font-size:13px;color:#58635d}header small{color:#c3dfd1}button,select,input{font:inherit;border:1px solid #d5dad6;color:inherit;background:#fff;border-radius:8px;padding:8px 12px;max-width:100%;min-width:0}
+button,select,summary{cursor:pointer}button:hover,select:hover{border-color:#428673}button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #15966d}
+button.active,button.primary{color:white;background:#185946;border-color:#185946}button.light{background:#e2f6eb;color:#153a2e;border:0}
+.box,details{padding:18px;border:1px solid #dde1dc;border-radius:12px;background:white;margin-top:18px}
+.cols,.grid,.counts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+#steps{margin-top:12px}.cols{margin:21px 0}.cols>div{border-left:2px solid #93bcaa;padding:0 12px}.cols strong{margin-right:4px;color:#14644d}
+.grid{grid-template-columns:repeat(2,minmax(0,1fr));margin:15px 0}
+.grid label{display:flex;flex-direction:column;gap:5px}
+.grid input,.grid select{font-size:15px;color:#1f2722}
+.counts{margin:15px 0}.counts button{display:flex;flex-direction:column;align-items:flex-start;text-align:left;background:#fff;padding:12px 16px}
+.counts b{font-size:26px;font-variant-numeric:tabular-nums}
+.counts button.active{border:2px solid #23705b;color:#133a30;background:#e6f4ee;padding:11px 15px}
+.counts button:first-child b,.urgent{color:#ae3c23}
+.ask{color:#845b0a}.human{color:#13604a}.draft{color:#5d6673}
+.note{padding:12px 15px;border-radius:9px;margin:12px 0;background:#eaf1ec}
+.warn{background:#fff0d9;color:#744808}.error{background:#fce5de;color:#8f2f1e}
+[hidden]{display:none!important}.line{display:grid;grid-template-columns:2fr 1.15fr 1.1fr 2fr 25px;align-items:center;gap:12px;width:100%;border:0;border-bottom:1px solid #e6e9e4;border-radius:0;text-align:left;padding:13px 15px}
+.line:hover{background:#f1f7f3}.table{border:1px solid #dde1dc;border-radius:11px;overflow:hidden;background:white;margin-top:13px}
+.line.head{font-size:12px;color:#526357;background:#edf1ed;font-weight:600}.line em{display:block;color:#637169;font-size:12px;font-style:normal}.line b{font-size:14px}.line span,.line b,#scope{overflow-wrap:anywhere;min-width:0}
+dialog{max-width:min(680px,95vw);max-height:92vh;border:none;border-radius:15px;color:inherit;padding:24px;background:white}
+dialog::backdrop{background:#15282088}#result{color:#4b6255}#matrix{margin:15px 0;padding:14px;background:#edf5ef;border-radius:9px;overflow-wrap:anywhere}#foot{margin-top:22px}#profile,#meta,#task{overflow-wrap:anywhere}
+@media(max-width:740px){main,header>div{padding:15px}.counts,.cols{grid-template-columns:1fr 1fr}.grid{grid-template-columns:1fr}.line{grid-template-columns:1fr 1fr;gap:5px}.line.head,.line span:last-child{display:none}.line span:nth-child(4){grid-column:span 2;font-size:13px}.counts button{font-size:13px}.row button,button,select{font-size:14px}.box{padding:12px}dialog{padding:16px}.logo{font-size:18px}.cols>div{padding-right:0}.cols small{display:block}}
+</style></head>
+<body>
+<header><div class="between"><div class="row"><b class="logo">YARN</b><small>Пилот · 0.2</small></div><div class="row"><small>Shadow Mode</small><button class="light" id="open">Своя выгрузка</button></div></div></header>
+<main>
+<div class="between"><div><h1 id="scope">Проверка передачи задач</h1><p id="subtitle" class="small"></p></div><select id="company" aria-label="Учебная команда"></select></div>
+<div class="cols">
+<div><strong>Y · Yield</strong><br><small>Что подготовлено?</small></div>
+<div><strong>A · Authority</strong><br><small>Кто принимает решение?</small></div>
+<div><strong>R · Risk</strong><br><small>Как проверить результат?</small></div>
+<div><strong>N · Next use</strong><br><small>Что дальше и где стоп?</small></div></div>
+<section class="box" id="importer" hidden>
+<h2>Локальная копия проекта</h2><p class="small">Только разрешённая обезличенная выгрузка. Поддерживаются CSV, TSV или JSON до 1,5 МБ и 500 задач. Нужны ID, название и статус. Текст описаний учитывается только для обнаружения изменений.</p>
+<div class="grid"><label>Код проекта<input id="slug" value="team" maxlength="48"></label><label>Выгрузка задач<input type="file" id="file" accept=".csv,.tsv,.json"></label><label>Ответы YARN из прошлой сессии, если есть<input type="file" id="prior" accept=".json"></label><label>Особые заголовки, если нужны<input id="mapping" placeholder='{"Тема":"title"}'></label></div>
+<button id="load" class="primary">Открыть копию</button> <button id="cancel">Отмена</button>
+</section>
+<section class="box" id="stages">
+<div class="between"><b>Учебная симуляция</b><button id="csv">CSV для ClickUp ↓</button></div>
+<div class="row" id="steps"></div><p id="story" class="note"></p>
+</section>
+<p id="error" role="alert" class="note error" hidden></p>
+<div class="counts" id="counts" aria-label="Фильтр по очереди"></div>
+<div class="between"><label>Минут на проверку за цикл <input type="number" id="budget" min="0" max="10080" placeholder="?" aria-label="Бюджет проверки"></label><span id="time"></span></div>
+<p class="small" id="meta"></p><details><summary>Как распознана выгрузка и что уточнить</summary><p id="profile" class="note"></p><p class="small">Цифры показывают, в скольких задачах нужно уточнение. Для каждой задачи сохраните её собственный ответ.</p><div id="questions"></div></details>
+<div class="between" id="foot"><h2 id="heading">Задачи</h2><div class="row"><input id="find" placeholder="Поиск по задачам" aria-label="Поиск"><button id="all">Все задачи</button></div></div>
+<div id="table" class="table"></div>
+<div class="between box"><div><b>Продолжить позже</b><p class="small">Скачайте ответы и загрузите их вместе со следующей выгрузкой.<br>Файлы содержат данные проекта. Все решения остаются за людьми.</p></div><div class="row"><button id="report">Отчёт ↓</button><button class="primary" id="save">Ответы JSON ↓</button></div></div>
+<p id="result" role="status"></p>
+</main>
+<dialog id="modal"><div class="between"><h2 id="task"></h2><button id="close" aria-label="Закрыть">×</button></div>
+<p id="who" class="small"></p><p id="why" class="note"></p>
+<form id="edit"><div class="grid" id="inputs"></div><p class="small">R0 — личная проба. R1 — самопроверка. R2 — проверка специалистом. R3 — независимая проверка и отдельное принятие. Не указывайте проверку без основания.</p>
+<p id="matrix"></p><p id="invalid" role="alert"></p>
+<div class="between"><button type="button" id="copy">Скопировать передачу</button><button class="primary" type="submit">Сохранить в копии</button></div></form></dialog>
+<script type="application/json" id="seed">__DATA__</script>
+<script>
+(async()=>{
+'use strict';
+__JS__
+})()
+</script></body></html>

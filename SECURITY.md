@@ -2,7 +2,7 @@
 
 ## Reporting privately
 
-For the current 0.1.1 preview, use **Security → Report a vulnerability** on [GitHub](https://github.com/Olshanske/YARN/security) if the option is available. If it is unavailable, open a public issue asking for a private contact channel **without including any technical details or data**. Wait for a private channel before describing the problem.
+For the 0.1.1 workflow and the experimental 0.2 pilot, use **Security → Report a vulnerability** on [GitHub](https://github.com/Olshanske/YARN/security) if the option is available. If it is unavailable, open a public issue asking for a private contact channel **without including any technical details or data**. Wait for a private channel before describing the problem.
 
 In private, include the commit, OS, browser or Node version, expected behavior, observed behavior and a minimal fictional example. Never share credentials, work exports, real boards, local paths identifying people or participant data. Older preview folders are supported for verification. Run current code when reporting a problem.
 

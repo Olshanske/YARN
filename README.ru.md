@@ -2,7 +2,11 @@
 
 YARN помогает увидеть, кто может принять результат работы с AI и что ещё нужно проверить. Например, у рекламного текста уже может стоять статус Done, хотя источник цифры и человек, который согласует публикацию, пока неизвестны.
 
-[Скачать ZIP](https://github.com/Olshanske/YARN/archive/refs/heads/main.zip) · [Проверки сборки](https://github.com/Olshanske/YARN/actions/workflows/check.yml) · [Инструкции для ассистента](README.md#assistant-instructions)
+[Скачать ZIP](https://github.com/Olshanske/YARN/archive/refs/heads/pilot-02.zip) · [Проверки сборки](https://github.com/Olshanske/YARN/actions/workflows/check.yml) · [Инструкции для ассистента](README.md#assistant-instructions)
+
+## Пилот 0.2
+
+Запустите `node agent.mjs --pilot` и откройте путь из поля `board`. Пройдите три шага учебной студии. На втором шаге посмотрите на бюджет проверки, на третьем откройте S01. Для своей выгрузки нажмите «Своя выгрузка». Сохраните ответы в отдельный JSON и загрузите их вместе со следующим снимком. [Методика и команды](docs/PILOT.md).
 
 ## Первые две минуты
 
